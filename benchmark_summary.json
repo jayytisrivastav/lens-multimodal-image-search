@@ -1,0 +1,130 @@
+{
+    "generated_at": "2026-11-29T02:07:37.885977+05:30",
+    "source_file": "evaluations.jsonl",
+    "records_inspected": 11,
+    "invalid_records_skipped": 0,
+    "benchmark_groups": [
+        {
+            "model": "jinaai/jina-clip-v2",
+            "corpus_token": "3f38513180f4804835ebbca558d531f16d8714b389242c40ac2e7301fc31d9ca",
+            "k": 5,
+            "unique_queries": 7,
+            "mean_precision_at_k": 0.2571428571428572,
+            "mean_recall_at_k": 0.41904761904761906,
+            "map_at_k": 0.30952380952380953,
+            "mean_latency_ms": 3198.8468142849993,
+            "median_latency_ms": 3120.303800009424,
+            "queries": [
+                {
+                    "query": "National parks poster",
+                    "k": 5,
+                    "relevant_count": 2,
+                    "returned_count": 5,
+                    "hits": 1,
+                    "precision": 0.2,
+                    "recall": 0.5,
+                    "ap": 0.5,
+                    "latency_seconds": 3.8320212999824435,
+                    "latency_ms": 3832.0212999824435
+                },
+                {
+                    "query": "A historical map",
+                    "k": 5,
+                    "relevant_count": 2,
+                    "returned_count": 5,
+                    "hits": 2,
+                    "precision": 0.4,
+                    "recall": 1.0,
+                    "ap": 0.5833333333333333,
+                    "latency_seconds": 3.0283386999799404,
+                    "latency_ms": 3028.3386999799404
+                },
+                {
+                    "query": "A black and white portrait photograph of a person",
+                    "k": 5,
+                    "relevant_count": 6,
+                    "returned_count": 5,
+                    "hits": 2,
+                    "precision": 0.4,
+                    "recall": 0.3333333333333333,
+                    "ap": 0.2333333333333333,
+                    "latency_seconds": 3.1912403000169434,
+                    "latency_ms": 3191.2403000169434
+                },
+                {
+                    "query": "Historical buildings and architectural structures",
+                    "k": 5,
+                    "relevant_count": 1,
+                    "returned_count": 5,
+                    "hits": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "ap": 0.0,
+                    "latency_seconds": 3.138550200004829,
+                    "latency_ms": 3138.550200004829
+                },
+                {
+                    "query": "A group of people sitting together around a table",
+                    "k": 5,
+                    "relevant_count": 2,
+                    "returned_count": 5,
+                    "hits": 1,
+                    "precision": 0.2,
+                    "recall": 0.5,
+                    "ap": 0.25,
+                    "latency_seconds": 3.031303299998399,
+                    "latency_ms": 3031.303299998399
+                },
+                {
+                    "query": "An aerial photograph of a landscape or city viewed from above",
+                    "k": 5,
+                    "relevant_count": 3,
+                    "returned_count": 5,
+                    "hits": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "ap": 0.0,
+                    "latency_seconds": 3.0501701000030152,
+                    "latency_ms": 3050.1701000030152
+                },
+                {
+                    "query": "A photograph of a man",
+                    "k": 5,
+                    "relevant_count": 5,
+                    "returned_count": 5,
+                    "hits": 3,
+                    "precision": 0.6,
+                    "recall": 0.6,
+                    "ap": 0.6,
+                    "latency_seconds": 3.120303800009424,
+                    "latency_ms": 3120.303800009424
+                }
+            ]
+        },
+        {
+            "model": "jinaai/jina-clip-v2",
+            "corpus_token": "77a6b9d5b77b399ad3f234d3e82b4c07e17b8608498f35e75c93d9c9d1572b46",
+            "k": 5,
+            "unique_queries": 1,
+            "mean_precision_at_k": 0.2,
+            "mean_recall_at_k": 1.0,
+            "map_at_k": 1.0,
+            "mean_latency_ms": 4230.191999988165,
+            "median_latency_ms": 4230.191999988165,
+            "queries": [
+                {
+                    "query": "A bird sitting on a tree branch",
+                    "k": 5,
+                    "relevant_count": 1,
+                    "returned_count": 5,
+                    "hits": 1,
+                    "precision": 0.2,
+                    "recall": 1.0,
+                    "ap": 1.0,
+                    "latency_seconds": 4.230191999988165,
+                    "latency_ms": 4230.191999988165
+                }
+            ]
+        }
+    ]
+}

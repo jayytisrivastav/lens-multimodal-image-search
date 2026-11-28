@@ -15,3 +15,8 @@ evaluations.jsonl
 *.onnx
 *.zip
 .vscode/
+.venv/
+image_store/
+__pycache__/
+*.py[cod]
+project_audit.txt

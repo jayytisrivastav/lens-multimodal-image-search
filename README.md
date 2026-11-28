@@ -1,222 +1,444 @@
-# Lens — Multimodal Image Retrieval
+# Lens — Multimodal Image Search Engine
 
-A local visual search application that combines natural-language queries, reference images, and structured metadata to retrieve images from a shared embedding space.
+**An AI-powered multimodal image retrieval system using Jina CLIP v2, Qdrant, FastAPI, and Streamlit.**
 
-Built with **Jina CLIP v2 · Qdrant · Sentence Transformers · PyTorch · Flask**
+Lens is an end-to-end image retrieval application that enables users to search large image collections through natural language descriptions, visual references, or a combination of both. It combines vision-language embeddings with vector similarity search to retrieve semantically and visually relevant images.
 
-## Overview
+The system is designed around modular backend services, persistent vector storage, metadata-aware retrieval, and measurable retrieval performance.
 
-Lens supports three retrieval modes:
+---
 
-- **Text → Image:** Find images using natural-language descriptions.
-- **Image → Image:** Retrieve visually similar images using a reference picture.
-- **Image + Text → Image:** Combine visual and textual information into a single search query.
+## 1. Project Overview
 
-The application integrates embedding-based retrieval with manual-tag prioritization, metadata filtering, automatic tag suggestions, and a retrieval evaluation dashboard.
+Traditional image retrieval systems often depend on filenames, manually assigned labels, or exact keyword matching. These approaches struggle when users describe visual content differently from how images are labelled.
 
-## Architecture
+Lens addresses this limitation through multimodal representation learning.
+
+It uses **Jina CLIP v2** to map images and text into a shared embedding space, allowing semantic comparisons between different modalities.
+
+### Supported retrieval modes
+
+| Retrieval mode | Description |
+|---|---|
+| Text-to-Image | Retrieve images using natural language queries |
+| Image-to-Image | Retrieve visually similar images using a reference image |
+| Image + Text | Combine visual and textual representations for contextual retrieval |
+
+---
+
+## 2. System Architecture
 
 ```mermaid
 flowchart TD
-    A["Image collection"] --> B["Jina CLIP v2 image encoder"]
-    B --> C["Normalized 1,024-dimensional embeddings"]
-    C --> D["Local Qdrant collection"]
+    A[User Interface - Streamlit] --> B[FastAPI Backend]
 
-    E["Text or reference-image query"] --> F["Query encoding"]
-    F --> G["Normalization and optional multimodal fusion"]
-    G --> H["Similarity retrieval and metadata filtering"]
-    D --> H
-    H --> I["Ranked results in Flask interface"]
+    B --> C{Retrieval Mode}
+
+    C --> D[Text Encoder]
+    C --> E[Image Encoder]
+    C --> F[Multimodal Fusion]
+
+    D --> G[Jina CLIP v2]
+    E --> G
+    F --> G
+
+    G --> H[1024-D Embeddings]
+
+    H --> I[Qdrant Vector Database]
+
+    I --> J[Cosine Similarity Search]
+    J --> K[Metadata Filtering]
+    K --> L[Ranked Image Results]
+
+    L --> A
+
+    M[Image Upload] --> N[Embedding Generation]
+    N --> I
+
+    O[Evaluation Module] --> P[Precision@K / Recall@K / AP@K]
+    P --> Q[Benchmark Reports]
 ```
 
-Image embeddings and metadata are persisted in Qdrant. Flask handles uploads, query processing, search controls, result rendering, and evaluation.
+### Architecture components
 
-## Core Capabilities
+- **Frontend:** Streamlit-based interactive application.
+- **Backend:** FastAPI REST API for search, upload, image retrieval, and evaluation.
+- **Embedding model:** Jina CLIP v2 for joint image-text representation.
+- **Vector database:** Qdrant for persistent vector storage and similarity retrieval.
+- **Evaluation:** Custom retrieval evaluation pipeline with JSONL logging and benchmark aggregation.
 
-### Multimodal Retrieval
+---
 
-Text and images are represented in a shared vector space using pretrained Jina CLIP v2 encoders.
-
-For combined queries, Lens computes:
-
-$$
-q = \frac{v_{\text{image}} + v_{\text{text}}}
-{\left\|v_{\text{image}} + v_{\text{text}}\right\|_2}
-$$
-
-Both input embeddings are normalized before fusion, giving the image and text equal weight.
-
-### Metadata-Aware Ranking
-
-- Prioritizes exact manual-tag matches during text search.
-- Retrieves additional results by embedding similarity.
-- Supports exact manual-tag or AI-tag filters.
-- Exposes a configurable result limit of **1–20**.
-- Applies a user-selected minimum cosine similarity.
-- Displays similarity scores alongside retrieved images.
-
-### Automatic Tag Suggestions
-
-The image embedding is compared with text embeddings for a fixed vocabulary of **35 candidate labels**. The three highest-ranking labels are suggested as tags.
-
-AI suggestions and manually supplied tags are stored separately, allowing users to distinguish their sources.
-
-### Image Ingestion
-
-- Supports JPG and PNG images.
-- Validates image dimensions and request size.
-- Applies EXIF orientation correction and RGB conversion.
-- Uses content-hash filenames for web uploads.
-- Stores image embeddings and metadata in Qdrant.
-- Allows reference-image searches without adding the query image to the collection.
-
-### Retrieval Evaluation
-
-A dedicated dashboard evaluates semantic retrieval against user-selected relevance labels.
-
-It reports:
-
-- **Precision@5:** Relevant retrieved images divided by five result slots.
-- **Recall@5:** Relevant retrieved images divided by all marked relevant images.
-- **Search latency:** Query encoding and database retrieval time.
-- **Per-result relevance and similarity scores.**
-
-Evaluation runs are recorded locally in JSONL format for later analysis. Evaluation excludes manual-tag prioritization and search filters.
-
-## Technology Stack
+## 3. Technology Stack
 
 | Component | Technology |
 |---|---|
-| Multimodal encoder | Jina CLIP v2 |
-| Embedding interface | Sentence Transformers |
-| Inference framework | PyTorch |
-| Vector storage | Qdrant local mode |
-| Similarity measure | Cosine similarity |
-| Backend | Flask |
+| Programming language | Python |
+| Vision-language model | Jina CLIP v2 |
+| Embedding dimension | 1024 |
+| Vector database | Qdrant |
+| Similarity metric | Cosine similarity |
+| Backend framework | FastAPI |
+| Frontend framework | Streamlit |
 | Image processing | Pillow |
-| Interface | HTML, CSS, JavaScript |
-| Evaluation storage | JSONL |
+| Numerical computation | NumPy |
+| API communication | REST / HTTP |
+| Evaluation | Custom Precision@K, Recall@K, AP@K |
+| Data persistence | Local Qdrant storage and JSONL |
 
-## Project Structure
+---
 
-| Path | Purpose |
-|---|---|
-| `flask_app.py` | Application routes, retrieval, ingestion, tagging, evaluation, and interface |
-| `build_index.py` | Initial image embedding and index construction |
-| `requirements.txt` | Python dependencies |
-| `docs/EVALUATION.md` | Evaluation methodology and interpretation |
-| `docs/CV_DESCRIPTION.md` | Concise project description |
-| `.gitignore` | Excludes runtime data, environments, and model artifacts |
+## 4. Core Engineering Implementation
 
-Runtime files are created locally:
+### 4.1 Multimodal Embedding Generation
 
-- `images/` — image collection
-- `image_store/` — persistent Qdrant database
-- `evaluations.jsonl` — evaluation records
+Integrated Jina CLIP v2 to generate normalized 1024-dimensional representations of images and natural language queries.
 
-## Installation
+The shared embedding space enables cross-modal similarity comparison without requiring separate retrieval models for every search modality.
 
-Run these commands from the project directory in Windows PowerShell:
+Implemented:
+- Text embedding generation.
+- Image embedding generation.
+- Normalized vector representations.
+- Consistent embedding dimensionality.
+- Reusable embedding pipeline.
 
-```powershell
+### 4.2 Image-to-Image Retrieval
+
+Reference images are encoded into the shared embedding space and compared against indexed image vectors.
+
+The retrieval pipeline:
+1. Accepts a reference image.
+2. Validates and preprocesses the image.
+3. Generates its embedding.
+4. Queries Qdrant using vector similarity.
+5. Returns ranked image matches with similarity scores.
+
+### 4.3 Combined Image and Text Retrieval
+
+Implemented multimodal query fusion by combining normalized image and text embeddings.
+
+The current fusion strategy is:
+
+\[
+v_f = \frac{v_i+v_t}{2}
+\]
+
+The resulting vector is L2-normalized before retrieval:
+
+\[
+v_{\text{query}} =
+\frac{v_f}{\|v_f\|_2}
+\]
+
+This enables users to provide both a visual reference and additional semantic context.
+
+### 4.4 Vector Database and Retrieval
+
+Qdrant stores image embeddings alongside associated metadata.
+
+Implemented:
+- Persistent local vector storage.
+- Cosine similarity-based retrieval.
+- Ranked nearest-neighbour search.
+- Configurable result limits.
+- Minimum similarity filtering.
+- Manual and AI-generated tag filtering.
+- Image metadata retrieval.
+
+### 4.5 Intelligent Image Indexing
+
+Developed an indexing pipeline that processes image collections and generates searchable vector representations.
+
+The indexing workflow includes:
+- Image loading and preprocessing.
+- Jina CLIP v2 embedding generation.
+- Automatic tag suggestion using image-text similarity.
+- Metadata storage.
+- Persistent vector indexing.
+- Preservation of existing manual tags during re-indexing.
+
+The automatic tagging pipeline uses a predefined vocabulary, a similarity threshold of 0.22, and a maximum of three suggested tags.
+
+### 4.6 Image Upload and Indexing
+
+Implemented an upload pipeline through the FastAPI backend.
+
+Uploaded images are:
+- Validated for format and size.
+- Converted into RGB representations.
+- Encoded into 1024-dimensional embeddings.
+- Assigned deterministic SHA-256-based filenames.
+- Associated with manual and optional AI-generated tags.
+- Indexed in the existing Qdrant collection.
+
+---
+
+## 5. Backend API
+
+The application exposes REST endpoints through FastAPI.
+
+| Endpoint | Method | Functionality |
+|---|---|---|
+| `/health` | GET | Backend and vector database health |
+| `/search/text` | POST | Text-to-image retrieval |
+| `/search/image` | POST | Image and combined multimodal retrieval |
+| `/upload` | POST | Image upload and indexing |
+| `/images/{filename}` | GET | Retrieve indexed image files |
+| `/evaluation/catalog` | GET | Load evaluation image gallery |
+| `/evaluation/run` | POST | Execute retrieval evaluation |
+
+Interactive API documentation is available through FastAPI Swagger UI.
+
+---
+
+## 6. Retrieval Evaluation and Benchmarking
+
+Implemented a custom evaluation framework to measure retrieval effectiveness using manually labelled relevant images.
+
+### Evaluation metrics
+
+**Precision@K**
+
+Measures the proportion of retrieved images that are relevant.
+
+\[
+P@K=\frac{\text{Relevant retrieved images}}{K}
+\]
+
+**Recall@K**
+
+Measures the proportion of all labelled relevant images retrieved within the top K results.
+
+\[
+R@K=\frac{\text{Relevant retrieved images}}{\text{Total relevant images}}
+\]
+
+**Average Precision@K**
+
+Measures the ranking quality of relevant results.
+
+\[
+AP@K =
+\frac{\sum_{r=1}^{K}P@r\cdot rel(r)}
+{\min(R,K)}
+\]
+
+where \(rel(r)\) indicates whether the result at rank \(r\) is relevant, and \(R\) is the total number of labelled relevant images.
+
+**Mean Average Precision@K**
+
+\[
+mAP@K=\frac{1}{N}\sum_{i=1}^{N}AP_i@K
+\]
+
+### Evaluation infrastructure
+
+- Interactive relevance labelling.
+- Per-query retrieval evaluation.
+- Precision@5, Recall@5, and AP@5 calculation.
+- Search latency measurement.
+- Persistent evaluation logging using JSONL.
+- Multi-query benchmark aggregation.
+- Duplicate-query handling using the latest evaluation record.
+
+Benchmark reports are generated in Markdown and JSON formats.
+
+**Note:** Reported metrics are dependent on the manually labelled evaluation queries and indexed corpus. A larger, diverse evaluation set is required before making general performance claims.
+
+---
+
+## 7. Interactive Application
+
+The Streamlit interface provides four main modules:
+
+1. **Text Search:** Natural language-based image retrieval.
+2. **Image / Combined Search:** Visual similarity search and image-text fusion.
+3. **Upload Image:** Upload, tag, embed, and index new images.
+4. **Evaluate:** Relevance labelling and quantitative retrieval evaluation.
+
+The interface also displays retrieval scores, metadata, search latency, and backend connection status.
+
+---
+
+## 8. Project Structure
+
+```text
+lens-multimodal-image-search/
+│
+├── api.py
+├── streamlit_app.py
+├── build_index.py
+├── benchmark_report.py
+│
+├── images/
+│   └── Indexed image collection
+│
+├── image_store/
+│   └── Persistent Qdrant storage
+│
+├── evaluations.jsonl
+├── benchmark_report.md
+├── benchmark_summary.json
+│
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
+
+---
+
+## 9. Installation and Execution
+
+### Prerequisites
+
+- Python 3.12 recommended
+- Git
+- Internet connection for initial model download
+
+### Step 1: Clone the repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd lens-multimodal-image-search
+```
+
+### Step 2: Create a virtual environment
+
+```bash
 python -m venv .venv
-& ".\.venv\Scripts\python.exe" -m pip install -r requirements.txt
-New-Item -ItemType Directory -Force images
 ```
 
-Add at least one JPG or PNG image to `images/`, then initialize the index:
+Activate it:
+
+**Windows:**
 
 ```powershell
-& ".\.venv\Scripts\python.exe" build_index.py
+.venv\Scripts\activate
 ```
 
-Start the application:
+**Linux / macOS:**
 
-```powershell
-& ".\.venv\Scripts\python.exe" flask_app.py
+```bash
+source .venv/bin/activate
 ```
 
-Open **http://127.0.0.1:5000** after the server starts.
+### Step 3: Install dependencies
 
-The first run downloads the pretrained model and requires internet access. Model loading uses `trust_remote_code=True`.
-
-### Offline Operation
-
-After the model has been cached:
-
-```powershell
-$env:HF_HUB_OFFLINE = "1"
-& ".\.venv\Scripts\python.exe" flask_app.py
+```bash
+pip install -r requirements.txt
 ```
 
-To allow downloads again:
+### Step 4: Prepare the image index
 
-```powershell
-Remove-Item Env:HF_HUB_OFFLINE -ErrorAction SilentlyContinue
+Place JPG or PNG images inside the `images/` directory.
+
+Run:
+
+```bash
+python build_index.py
 ```
 
-### Index Management
+This generates embeddings and populates the persistent Qdrant collection.
 
-Initialize the index before using web uploads. Run the indexer and Flask application separately because they access the same local database.
+Run this only when initially building or intentionally rebuilding the index.
 
-After initialization, add images through the application. Rerunning `build_index.py` can overwrite existing tags because it writes path-only metadata.
+### Step 5: Start the FastAPI backend
 
-## Example Queries
+```bash
+python -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
 
-| Mode | Example |
+API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### Step 6: Start the Streamlit frontend
+
+Open a second terminal:
+
+```bash
+streamlit run streamlit_app.py
+```
+
+Application:
+
+```text
+http://localhost:8501
+```
+
+### Step 7: Generate benchmark reports
+
+After running evaluations:
+
+```bash
+python benchmark_report.py
+```
+
+The script generates:
+
+- `benchmark_report.md`
+- `benchmark_summary.json`
+
+---
+
+## 10. Engineering Considerations
+
+The implementation incorporates several practical system-level considerations:
+
+- Persistent vector storage to avoid rebuilding embeddings on every application launch.
+- Separation of frontend and backend responsibilities.
+- REST-based communication between application layers.
+- Image upload validation and file-size constraints.
+- Deterministic filenames and point identifiers.
+- Metadata-aware retrieval.
+- Evaluation logging for reproducibility.
+- Configurable retrieval parameters.
+- CPU-based model inference in the current implementation.
+
+### Current limitations and future improvements
+
+| Area | Potential improvement |
 |---|---|
-| Text search | `a blue car beside a lake` |
-| Reference-image search | Select a car photograph to retrieve similar images |
-| Combined search | Select a reference image and add a descriptive text query |
-| Filtered search | Search `butterfly` with an exact manual-tag filter |
+| Retrieval quality | Larger and more diverse labelled evaluation dataset |
+| Embedding performance | GPU acceleration and inference optimization |
+| Fusion strategy | Learnable or weighted multimodal fusion |
+| Tagging | Open-vocabulary classification and improved thresholds |
+| Retrieval scale | Larger-scale vector indexing and benchmarking |
+| Deployment | Containerization and production deployment |
+| Evaluation | Recall@K curves, nDCG@K and broader benchmark datasets |
 
-Search retrieves existing images; it does not generate or edit them.
+---
 
-## Evaluation Snapshot
+## 11. Project Outcomes
 
-A small functional demonstration used **five indexed filenames representing three unique pictures**.
+The implementation demonstrates an end-to-end multimodal retrieval workflow involving:
 
-For the query `butterfly`, the two relevant butterfly files occupied ranks one and two.
+- Vision-language embedding generation.
+- Semantic and visual similarity retrieval.
+- Multimodal query fusion.
+- Persistent vector database integration.
+- REST API development.
+- Interactive application development.
+- Metadata-aware indexing and filtering.
+- Quantitative retrieval evaluation.
+- Benchmark generation and performance analysis.
 
-| Metric | Observed result |
-|---|---|
-| Precision@5 | 40% |
-| Recall@5 | 100% |
-| Search latency | 1.631 seconds |
+The system has been migrated to a FastAPI + Streamlit architecture and validated with a 102-image local collection during development.
 
-These measurements describe one demonstration query, not aggregate retrieval performance. Duplicate images and the small collection limit their usefulness as a benchmark.
+---
 
-See [evaluation methodology](docs/EVALUATION.md) for details.
+## 12. Resume Alignment
 
-## Validation
+**Lens — Multimodal Image Search Engine**
 
-Functional demonstrations covered text, image, and combined retrieval, automatic tagging, filtering, and evaluation.
+- Engineered a multimodal image retrieval system using Jina CLIP v2, generating normalized 1024-dimensional vision-language embeddings for text-to-image, image-to-image, and combined image-text search.
+- Integrated Qdrant vector storage with cosine similarity retrieval, metadata filtering, persistent indexing, and automated tag generation.
+- Developed modular FastAPI REST services and an interactive Streamlit interface for semantic retrieval, image uploads, and multimodal query processing.
+- Implemented a quantitative evaluation pipeline using Precision@K, Recall@K, AP@K, mAP@K, and query latency, with persistent JSONL logging and automated benchmark reporting.
 
-Additional backend integration checks used a temporary Qdrant database and a mocked encoder to validate search parameters, filtering, metric calculations, and input handling. These checks assess application behavior rather than pretrained-model quality.
+---
 
-## Current Scope
-
-- Uses pretrained embeddings without training or fine-tuning.
-- Runs inference on CPU with local storage and serial request processing.
-- Provides a local application without authentication or multi-user isolation.
-- Limits uploads to **16 MiB per request** and **24 megapixels per image**.
-- Supports manual evaluation of up to **200 indexed filenames**.
-- Treats similarity scores as ranking signals, not confidence probabilities.
-- May return duplicate-looking images when identical content was indexed under different filenames.
-- Uses a dependency list rather than a fully locked environment.
-
-## Future Work
-
-- Content-based deduplication across initial indexing and uploads.
-- Evaluation on a larger, diverse collection with multiple labeled queries.
-- Configurable image–text fusion weights.
-- Batch ingestion and background indexing.
-- Dependency locking and automated regression tests.
-- Authentication and a server-backed database for multi-user deployment.
-
-## References
-
-- Pretrained model: `jinaai/jina-clip-v2`
-- Initial tutorial reference: NeuralNine, *Image Search Engine in Python — Multimodal Embeddings*
-
-The application extends the initial tutorial with image-based and combined-query retrieval, automatic tag suggestions, configurable filtering, evaluation logging, and a redesigned interface.
+**Built as an applied AI engineering project focused on multimodal representation learning, vector search, retrieval evaluation, and deployable intelligent systems.**
