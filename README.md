@@ -2,7 +2,7 @@
 
 **An AI-powered multimodal image retrieval system using Jina CLIP v2, Qdrant, FastAPI, and Streamlit.**
 
-Lens is an end-to-end image retrieval application that enables users to search large image collections through natural language descriptions, visual references, or a combination of both. It combines vision-language embeddings with vector similarity search to retrieve semantically and visually relevant images.
+Lens is an end-to-end image retrieval application that enables users to search image collections through natural language descriptions, visual references, or a combination of both. It combines vision-language embeddings with vector similarity search to retrieve semantically and visually relevant images.
 
 The system is designed around modular backend services, persistent vector storage, metadata-aware retrieval, and measurable retrieval performance.
 
@@ -16,7 +16,7 @@ Lens addresses this limitation through multimodal representation learning.
 
 It uses **Jina CLIP v2** to map images and text into a shared embedding space, allowing semantic comparisons between different modalities.
 
-### Supported retrieval modes
+### Supported Retrieval Modes
 
 | Retrieval mode | Description |
 |---|---|
@@ -59,7 +59,7 @@ flowchart TD
     P --> Q[Benchmark Reports]
 ```
 
-### Architecture components
+### Architecture Components
 
 - **Frontend:** Streamlit-based interactive application.
 - **Backend:** FastAPI REST API for search, upload, image retrieval, and evaluation.
@@ -196,7 +196,7 @@ Interactive API documentation is available through FastAPI Swagger UI.
 
 Implemented a custom evaluation framework to measure retrieval effectiveness using manually labelled relevant images.
 
-### Evaluation metrics
+### Evaluation Metrics
 
 **Precision@K**
 
@@ -232,7 +232,7 @@ where \(rel(r)\) indicates whether the result at rank \(r\) is relevant, and \(R
 mAP@K=\frac{1}{N}\sum_{i=1}^{N}AP_i@K
 \]
 
-### Evaluation infrastructure
+### Evaluation Infrastructure
 
 - Interactive relevance labelling.
 - Per-query retrieval evaluation.
@@ -296,14 +296,14 @@ lens-multimodal-image-search/
 - Git
 - Internet connection for initial model download
 
-### Step 1: Clone the repository
+### Step 1: Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/jayytisrivastav/lens-multimodal-image-search.git
 cd lens-multimodal-image-search
 ```
 
-### Step 2: Create a virtual environment
+### Step 2: Create a Virtual Environment
 
 ```bash
 python -m venv .venv
@@ -323,13 +323,13 @@ Activate it:
 source .venv/bin/activate
 ```
 
-### Step 3: Install dependencies
+### Step 3: Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 4: Prepare the image index
+### Step 4: Prepare the Image Index
 
 Place JPG or PNG images inside the `images/` directory.
 
@@ -343,7 +343,7 @@ This generates embeddings and populates the persistent Qdrant collection.
 
 Run this only when initially building or intentionally rebuilding the index.
 
-### Step 5: Start the FastAPI backend
+### Step 5: Start the FastAPI Backend
 
 ```bash
 python -m uvicorn api:app --host 127.0.0.1 --port 8000
@@ -355,7 +355,7 @@ API documentation:
 http://127.0.0.1:8000/docs
 ```
 
-### Step 6: Start the Streamlit frontend
+### Step 6: Start the Streamlit Frontend
 
 Open a second terminal:
 
@@ -369,7 +369,7 @@ Application:
 http://localhost:8501
 ```
 
-### Step 7: Generate benchmark reports
+### Step 7: Generate Benchmark Reports
 
 After running evaluations:
 
@@ -398,7 +398,7 @@ The implementation incorporates several practical system-level considerations:
 - Configurable retrieval parameters.
 - CPU-based model inference in the current implementation.
 
-### Current limitations and future improvements
+### Current Limitations and Future Improvements
 
 | Area | Potential improvement |
 |---|---|
